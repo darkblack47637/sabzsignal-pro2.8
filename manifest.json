@@ -1,0 +1,76 @@
+{
+  "manifest_version": 3,
+  "name": "SabzSignal Pro",
+  "version": "2.8.0",
+  "description": "Technical signal analysis, adaptive expiry, trade sizing and same-market asset selection for TradingView and Pocket Option.",
+  "permissions": [
+    "storage",
+    "activeTab",
+    "scripting",
+    "tabs"
+  ],
+  "host_permissions": [
+    "*://*.tradingview.com/*",
+    "*://*.pocketoption.com/*",
+    "*://*.pocketoption.app/*",
+    "*://*.po.market/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "SabzSignal Pro"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.tradingview.com/*",
+        "*://*.pocketoption.com/*",
+        "*://*.pocketoption.app/*",
+        "*://*.po.market/*"
+      ],
+      "js": [
+        "content/ws-hook.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "all_frames": false
+    },
+    {
+      "matches": [
+        "*://*.tradingview.com/*"
+      ],
+      "js": [
+        "config/selectors.js",
+        "core/engine.js",
+        "content/overlay.js",
+        "content/tv-bridge.js",
+        "content/inject.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    },
+    {
+      "matches": [
+        "*://*.pocketoption.com/*",
+        "*://*.pocketoption.app/*",
+        "*://*.po.market/*"
+      ],
+      "js": [
+        "config/selectors.js",
+        "core/engine.js",
+        "content/overlay.js",
+        "content/po-bridge.js",
+        "content/inject.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ]
+}

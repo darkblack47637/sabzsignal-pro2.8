@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SabzSignal Pro</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, Tahoma, Arial;
+      width: 300px;
+      background: #0f1117;
+      color: #fff;
+      padding: 12px;
+      direction: rtl;
+      font-size: 13px;
+    }
+
+    .head { text-align: center; margin-bottom: 12px; }
+    .head h1 { font-size: 16px; color: #16c784; }
+    .head .sub { font-size: 10px; color: #6b7280; margin-top: 2px; }
+
+    .card {
+      background: #171b26;
+      border: 1px solid #242a38;
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 9px;
+    }
+
+    .card-title {
+      font-size: 11px;
+      color: #8b96a8;
+      margin-bottom: 9px;
+      font-weight: 700;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 8px 0;
+    }
+
+    .row label { font-size: 12.5px; color: #cbd2de; line-height: 1.6; }
+    .hint { font-size: 10px; color: #6b7280; margin-top: 3px; line-height: 1.7; }
+
+    .switch { position: relative; width: 42px; height: 23px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: #2a2f3a;
+      border-radius: 23px;
+      transition: .25s;
+    }
+
+    .slider:before {
+      content: "";
+      position: absolute;
+      height: 17px;
+      width: 17px;
+      right: 3px;
+      top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: .25s;
+    }
+
+    input:checked + .slider { background: #16c784; }
+    input:checked + .slider:before { transform: translateX(-19px); }
+
+    .num {
+      width: 88px;
+      background: #0f1117;
+      border: 1px solid #2a2f3a;
+      border-radius: 7px;
+      color: #fff;
+      padding: 6px 8px;
+      font-size: 12.5px;
+      text-align: center;
+      font-family: inherit;
+    }
+
+    .num:focus { outline: none; border-color: #16c784; }
+
+    .fields { display: none; border-top: 1px dashed #2a2f3a; margin-top: 8px; padding-top: 6px; }
+    .fields.open { display: block; }
+
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; }
+    .stat { background: #0f1117; border: 1px solid #242a38; border-radius: 8px; padding: 7px 3px; }
+    .stat .v { font-size: 15px; font-weight: 700; }
+    .stat .l { font-size: 9.5px; color: #6b7280; margin-top: 2px; }
+
+    .win { color: #16c784; }
+    .loss { color: #ef4444; }
+    .draw { color: #f5b942; }
+    .rate { color: #4d9cff; }
+
+    .statusline {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: #cbd2de;
+      margin: 6px 0;
+    }
+
+    .statusline .ok { color: #16c784; }
+    .statusline .bad { color: #ef4444; }
+    .statusline .warn { color: #f5b942; }
+
+    .btn {
+      width: 100%;
+      border: 1px solid #2a2f3a;
+      background: #1d2230;
+      color: #cbd2de;
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 12px;
+      font-family: inherit;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .btn:hover { border-color: #16c784; color: #fff; }
+    .btn.green { background: #14402f; border-color: #16c784; color: #9ff0cd; }
+    .btn.red { background: #3a1b20; border-color: #ef4444; color: #ffc4c4; }
+
+    .warn-box {
+      display: none;
+      background: #3a2a12;
+      border: 1px solid #f5b942;
+      color: #ffd98a;
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 11px;
+      line-height: 1.8;
+      margin-bottom: 9px;
+    }
+
+    .warn-box.show { display: block; }
+
+    .foot { text-align: center; font-size: 10px; color: #4b5563; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="head">
+    <h1>SabzSignal Pro</h1>
+    <div class="sub">نسخه 2.8.0 | sabztraders</div>
+  </div>
+
+  <div class="warn-box" id="comboWarn">
+    مارتینگل همراه با اجرای خودکار ریسک بسیار بالایی دارد. ابتدا در حساب دمو آزمایش کن.
+  </div>
+
+  <div class="card">
+    <div class="card-title">کنترل اصلی</div>
+
+    <div class="row">
+      <label for="enabled">فعال‌سازی موتور</label>
+      <div class="switch">
+        <input type="checkbox" id="enabled">
+        <span class="slider"></span>
+      </div>
+    </div>
+
+    <div class="row">
+      <label for="autoTrade">اجرای خودکار معامله</label>
+      <div class="switch">
+        <input type="checkbox" id="autoTrade">
+        <span class="slider"></span>
+      </div>
+    </div>
+
+    <div class="hint">اجرای خودکار فقط روی Pocket Option کار می‌کند.</div>
+
+    <div class="row">
+      <label for="soundEnabled">هشدار صوتی سیگنال</label>
+      <div class="switch">
+        <input type="checkbox" id="soundEnabled">
+        <span class="slider"></span>
+      </div>
+    </div>
+
+    <div class="row">
+      <label for="tradeAmount">مبلغ پایه معامله</label>
+      <input type="number" class="num" id="tradeAmount" min="0.1" step="0.1">
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">مدیریت سرمایه</div>
+
+    <div class="row">
+      <label for="sizingEnabled">سایزینگ پویا</label>
+      <div class="switch">
+        <input type="checkbox" id="sizingEnabled">
+        <span class="slider"></span>
+      </div>
+    </div>
+
+    <div class="fields" id="sizingFields">
+      <div class="row">
+        <label for="sizeBalance">موجودی مبنا</label>
+        <input type="number" class="num" id="sizeBalance" min="1" step="1">
+      </div>
+
+      <div class="row">
+        <label for="sizeMin">حداقل مبلغ</label>
+        <input type="number" class="num" id="sizeMin" min="0.1" step="0.1">
+      </div>
+
+      <div class="row">
+        <label for="sizeMax">حداکثر مبلغ</label>
+        <input type="number" class="num" id="sizeMax" min="1" step="1">
+      </div>
+
+      <div class="row">
+        <label for="sizeRisk">ریسک هر معامله (٪)</label>
+        <input type="number" class="num" id="sizeRisk" min="0.1" max="100" step="0.1">
+      </div>
+
+      <div class="hint">مبلغ بر اساس اطمینان سیگنال بین حداقل و حداکثر تنظیم می‌شود.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">مارتینگل</div>
+
+    <div class="row">
+      <label for="martinEnabled">فعال‌سازی مارتینگل</label>
+      <div class="switch">
+        <input type="checkbox" id="martinEnabled">
+        <span class="slider"></span>
+      </div>
+    </div>
+
+    <div class="fields" id="martinFields">
+      <div class="row">
+        <label for="martinMultiplier">ضریب افزایش</label>
+        <input type="number" class="num" id="martinMultiplier" min="1" max="5" step="0.1">
+      </div>
+
+      <div class="row">
+        <label for="martinMaxSteps">حداکثر مرحله</label>
+        <input type="number" class="num" id="martinMaxSteps" min="0" max="10" step="1">
+      </div>
+
+      <div class="hint">نتیجه مساوی مرحله مارتینگل را تغییر نمی‌دهد.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">تعویض خودکار نماد</div>
+
+    <div class="row">
+      <label for="autoSwitchSymbol">تعویض خودکار</label>
+      <div class="switch">
+        <input type="checkbox" id="autoSwitchSymbol">
+        <span class="slider"></span>
+      </div>
+    </div>
+
+    <div class="fields" id="switchFields">
+      <div class="row">
+        <label for="autoSwitchMinPayout">حداقل سود نماد (٪)</label>
+        <input type="number" class="num" id="autoSwitchMinPayout" min="1" max="100" step="1">
+      </div>
+
+      <div class="row">
+        <label for="autoSwitchMinSeconds">حداقل ماندن (ثانیه)</label>
+        <input type="number" class="num" id="autoSwitchMinSeconds" min="10" step="5">
+      </div>
+
+      <div class="row">
+        <label for="autoSwitchRejects">تعداد رد تا تعویض</label>
+        <input type="number" class="num" id="autoSwitchRejects" min="1" max="50" step="1">
+      </div>
+
+      <button class="btn" id="switchNow">تعویض نماد همین حالا</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">آمار و وضعیت</div>
+
+    <div class="stats">
+      <div class="stat"><div class="v win" id="statWins">0</div><div class="l">برد</div></div>
+      <div class="stat"><div class="v loss" id="statLosses">0</div><div class="l">باخت</div></div>
+      <div class="stat"><div class="v draw" id="statDraws">0</div><div class="l">مساوی</div></div>
+      <div class="stat"><div class="v rate" id="statRate">0%</div><div class="l">نرخ برد</div></div>
+    </div>
+
+    <div class="statusline">
+      <span>سود و زیان جلسه</span>
+      <span id="statPnl">0</span>
+    </div>
+
+    <div class="statusline">
+      <span>باخت پیاپی</span>
+      <span id="statStreak">0</span>
+    </div>
+
+    <div class="statusline">
+      <span>وضعیت توقف</span>
+      <span id="statusPause" class="ok">فعال</span>
+    </div>
+
+    <div class="statusline">
+      <span>حد ضرر روزانه</span>
+      <span id="statusDaily" class="ok">عمل نکرده</span>
+    </div>
+
+    <button class="btn green" id="btnUnpause">رفع توقف</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">بازنشانی</div>
+
+    <button class="btn" id="resetStats">صفر کردن آمار</button>
+    <button class="btn" id="resetMartin">صفر کردن مارتینگل</button>
+    <button class="btn red" id="resetAll">بازنشانی کامل تنظیمات</button>
+  </div>
+
+  <div class="foot">sabztraders | ابتدا در حساب دمو آزمایش کن</div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
